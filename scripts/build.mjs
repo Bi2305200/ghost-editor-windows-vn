@@ -161,6 +161,13 @@ for (const [from, to] of Object.entries(spec.captions?.phrases || {})) {
 
 // ---------- assets ----------
 const A = path.join(proj, "assets");
+const localGsap = path.join(LIB, "cache", "gsap-3.14.2.min.js");
+let gsapSource = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js";
+if (fs.existsSync(localGsap)) {
+  fs.mkdirSync(A, { recursive: true });
+  gsapSource = "assets/gsap-3.14.2.min.js";
+  fs.copyFileSync(localGsap, path.join(proj, gsapSource));
+}
 for (const d of ["sfx", "memes", "icons", "fonts"]) fs.mkdirSync(path.join(A, d), { recursive: true });
 for (const f of fs.readdirSync(path.join(SKILL, "templates", "fonts"))) fs.copyFileSync(path.join(SKILL, "templates", "fonts", f), path.join(A, "fonts", f));
 
@@ -183,7 +190,7 @@ const icon = (slug) => {
 const userAsset = (p) => {
   const src = path.resolve(proj, p);
   if (!fs.existsSync(src)) die(`asset not found: ${p}`);
-  if (src.startsWith(A + path.sep)) return path.relative(proj, src);
+  if (src.startsWith(A + path.sep)) return path.relative(proj, src).split(path.sep).join("/");
   const dst = path.join(A, path.basename(src));
   fs.copyFileSync(src, dst);
   return `assets/${path.basename(src)}`;
@@ -455,6 +462,12 @@ if (cutoutBeats.length) {
 let matteHtml = "";
 // stan-style panels sit BEHIND the speaker: a cut-out of the speaker for the panel windows is drawn over the panel (matteM below)
 const panelMatte = stanMatteWindows(spec.beats || [], E);
+// A preset alone need not segment the entire clip if no layer sits behind the speaker.
+// Keep explicit project matte requests, including full-clip exports, unchanged.
+if (spec.style === "pop" && rawSpec.matte === undefined && spec.matte === true &&
+    !panelMatte.length && !(spec.beats || []).some((b) => b.type === "behind")) {
+  spec.matte = false;
+}
 let panelMatteOk = false;
 if (spec.matte || panelMatte.length) {
   // person cut-out for `behind` beats (and stan panels): BiRefNet-portrait via scripts/matte.py (optional venv,
@@ -932,12 +945,15 @@ const capCss = cap.style === "mini"
 
 // ---------- music bed ----------
 let musicHtml = "";
+if (spec.music?.id === "auto") {
+  const man = JSON.parse(fs.readFileSync(path.join(LIB, "music", "manifest.json"), "utf8"));
+  const local = (k) => man[k]?.file && fs.existsSync(path.join(LIB, "music", man[k].file));
+  const pickId = Object.keys(man).find((k) => local(k) && (man[k].styles || []).includes(spec.style))
+    || (local("deep-techno-ambience") ? "deep-techno-ambience" : null);
+  if (!pickId) console.log("No matching local music bed. Continuing with voice and SFX.");
+  spec.music = pickId ? { ...spec.music, id: pickId } : null;
+}
 if (spec.music) {
-  if (spec.music.id === "auto") {
-    const man = JSON.parse(fs.readFileSync(path.join(LIB, "music", "manifest.json"), "utf8"));
-    const pickId = Object.keys(man).find((k) => (man[k].styles || []).includes(spec.style)) || "deep-techno-ambience";
-    spec.music = { ...spec.music, id: pickId };
-  }
   const m = buildMusic(spec.music, motionCtx, execFileSync, path, fs);
   musicHtml = m.html;
   console.log(`music: ${spec.music.id || spec.music.src} at ${m.I} LUFS -> volume ${m.vol} (${spec.music.db ?? -20} dB under the voice)`);
@@ -969,7 +985,7 @@ const html = `<!doctype html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=${W}, height=${H}" />
 <title>${esc(spec.title || "reel")}</title>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="${gsapSource}"></script>
 <style>
   @font-face { font-family: Geist; src: url(assets/fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; }
   @font-face { font-family: GeistMono; src: url(assets/fonts/geist-mono-latin.woff2) format("woff2"); }

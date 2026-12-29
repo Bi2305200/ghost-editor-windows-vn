@@ -31,13 +31,13 @@ hv=$(cat "$S/scripts/HF_VERSION" 2>/dev/null)
 v=$(bash "$S/scripts/hf.sh" --version 2>/dev/null | tail -1)
 [ -n "$v" ] && [ "$v" = "${HF_VERSION:-$hv}" ] && pass "hyperframes $v (pinned in scripts/HF_VERSION)" || fail "hyperframes $hv (scripts/HF_VERSION)" "bash $S/scripts/hf.sh --version (needs network once)"
 [ -n "$HF_VERSION" ] && [ "$HF_VERSION" != "$hv" ] && echo "  WARN  HF_VERSION=$HF_VERSION overrides scripts/HF_VERSION ($hv): renders here differ from the other machine; unset it after the test"
-un=$(grep -rnE 'npx (-y )?hyperframes([^@]|$)|"npx", "hyperframes"' "$S" --include='*.md' --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' 2>/dev/null | grep -v -e '/public/' -e node_modules | grep -iv -e unpinned -e 'instead of')
+un=$(grep -rnE --exclude-dir=.venv-df --exclude-dir=.git 'npx (-y )?hyperframes([^@]|$)|"npx", "hyperframes"' "$S" --include='*.md' --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' 2>/dev/null | grep -v -e '/public/' -e node_modules | grep -iv -e unpinned -e 'instead of')
 [ -z "$un" ] && pass "no unpinned hyperframes calls in the skill" || { echo "  WARN  unpinned hyperframes calls (use \$S/scripts/hf.sh, or hf() from scripts/hf_version.py):"; echo "$un" | sed 's/^/          /'; }
 # x264's thread count is pinned in ONE place (scripts/X264_THREADS): on automatic threads it follows the core count and
 # each Mac writes different bytes. Every libx264 encode passes it right after libx264; HyperFrames' get it from hf_ffmpeg.sh.
 # VideoToolbox's encoder gives different bytes on every run, so no script may use it.
 xt=$(cat "$S/scripts/X264_THREADS" 2>/dev/null)
-ux=$(grep -rnIE --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' -- "(-c:v|-vcodec|-codec:v)[\"', ]*(libx264|h264_videotoolbox|hevc_videotoolbox)" "$S" 2>/dev/null \
+ux=$(grep -rnIE --exclude-dir=.venv-df --exclude-dir=.git --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' -- "(-c:v|-vcodec|-codec:v)[\"', ]*(libx264|h264_videotoolbox|hevc_videotoolbox)" "$S" 2>/dev/null \
   | grep -v -e node_modules -e '/\.venv' -e '/scripts/doctor.sh:' | grep -vE -- "libx264[\"', ]*-threads.{0,60}X264_THREADS")
 hx=$(HF_REAL_FFMPEG=echo bash "$S/scripts/hf_ffmpeg.sh" -i in.mp4 -c:v libx264 -preset medium out.mp4 2>/dev/null)
 [ -n "$xt" ] && [ -z "$ux" ] && [ "$hx" = "-i in.mp4 -c:v libx264 -threads $xt -preset medium out.mp4" ] \
@@ -55,7 +55,8 @@ command -v yt-dlp >/dev/null && pass "yt-dlp $(yt-dlp --version)" || echo "  opt
 
 if [ "$(uname -s)" != Darwin ]; then
   t=$(command -v tesseract || ls "/c/Program Files/Tesseract-OCR/tesseract.exe" 2>/dev/null | head -1)
-  if [ -n "$t" ] && "$t" --list-langs ${GHOST_TESSDATA:+--tessdata-dir "$GHOST_TESSDATA"} 2>&1 | grep -q '^rus$'; then pass "tesseract rus+eng (caption check; macOS uses Vision)"
+  [ -n "$t" ] || { [ ! -f "$HOME/AppData/Local/Programs/Tesseract-OCR/tesseract.exe" ] || t="$HOME/AppData/Local/Programs/Tesseract-OCR/tesseract.exe"; }
+  if [ -n "$t" ] && "$t" --list-langs ${GHOST_TESSDATA:+--tessdata-dir "$GHOST_TESSDATA"} 2>&1 | tr -d '\r' | grep -q '^rus$'; then pass "tesseract rus+eng (caption check; macOS uses Vision)"
   elif [ -n "$t" ]; then echo "  opt   tesseract found but no 'rus' model: caption check is English only -> put rus.traineddata from github.com/tesseract-ocr/tessdata_fast into its tessdata (or a folder named in \$GHOST_TESSDATA)"
   else echo "  opt   tesseract not installed: the caption check (size, contrast) is skipped -> $PKG UB-Mannheim.TesseractOCR (Windows) / tesseract-ocr tesseract-ocr-rus (apt)"; fi
 fi

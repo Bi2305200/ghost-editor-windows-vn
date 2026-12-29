@@ -1,0 +1,6 @@
+https://github.com/kurbaitaev/ghost-editor
+daff16f62155f4d21877700dcc69c5b0bfb5a48f
+HyperFrames 0.8.159
+FFmpeg 9.0.2
+Node 26.13.1
+Python 3.12.10 + 3.11.18

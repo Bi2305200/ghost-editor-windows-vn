@@ -50,14 +50,17 @@ import argparse
 import contextlib
 import csv
 import datetime as dt
-import fcntl
+import sys
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 import hashlib
 import json
 import os
 import re
 import socket
 import subprocess
-import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -475,7 +478,14 @@ def tracker_lock(content):
     t0 = time.time()
     while True:
         try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if sys.platform == "win32":
+                f.seek(0)
+                try:
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                except PermissionError as exc:
+                    raise BlockingIOError from exc
+            else:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             break
         except BlockingIOError:
             if time.time() - t0 > 120:
@@ -484,7 +494,11 @@ def tracker_lock(content):
     try:
         yield
     finally:
-        fcntl.flock(f, fcntl.LOCK_UN)
+        if sys.platform == "win32":
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(f, fcntl.LOCK_UN)
         f.close()
 
 

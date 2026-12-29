@@ -15,6 +15,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(SKILL, "scripts"))
+from x264 import THREADS as X264_THREADS  # noqa: E402
 SENTENCES = [
     "Big team, slow launch?",
     "Small teams ship faster, and here is why.",
@@ -58,7 +60,7 @@ def make(P):
     run(ff + ["-f", "lavfi", "-i", f"color=c=0x5c7384:s=1080x1920:r=30:d={T}", "-vf",
               "drawbox=x=250:y=1130:w=580:h=790:color=0x2d3e4d:t=fill,drawbox=x=370:y=620:w=390:h=470:color=0xd9a77e:t=fill,"
               "drawbox=x=350:y=520:w=430:h=110:color=0x3a2a20:t=fill",
-              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "30", "-an", os.path.join(P, "assets", "plate.mp4")])
+              "-c:v", "libx264", "-threads", X264_THREADS, "-pix_fmt", "yuv420p", "-g", "30", "-an", os.path.join(P, "assets", "plate.mp4")])
     run(ff + ["-f", "lavfi", "-i", f"sine=frequency=220:sample_rate=48000:duration={T}", "-af", "volume=0.2", "-ac", "1",
               os.path.join(P, "assets", "voice.wav")])
     # the matte: a silhouette with alpha, the same shape as the placeholder (cut-out scenes)

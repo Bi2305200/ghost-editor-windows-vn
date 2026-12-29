@@ -1,3 +1,37 @@
+# Ghost Editor cho Windows và Codex
+
+**[Tải bộ cài Windows (.zip)](https://github.com/Bi2305200/ghost-editor-windows-vn/releases/download/v0.5.0-win.1/Ghost-Editor-Windows.zip)** · [Hướng dẫn tiếng Việt](https://github.com/Bi2305200/ghost-editor-windows-vn/releases/download/v0.5.0-win.1/Huong-dan-Ghost-Editor.html) · [Video dựng thử](https://github.com/Bi2305200/ghost-editor-windows-vn/releases/download/v0.5.0-win.1/Ghost-Editor-Demo.mp4) · [Tất cả tệp phát hành](https://github.com/Bi2305200/ghost-editor-windows-vn/releases/tag/v0.5.0-win.1)
+
+Đây là bản Windows tiếng Việt dựa trên [kurbaitaev/ghost-editor tại daff16f](https://github.com/kurbaitaev/ghost-editor/tree/daff16f62155f4d21877700dcc69c5b0bfb5a48f). Phần bổ sung gồm trình kéo thả, phụ đề tiếng Việt, bản vá Git Bash và Windows, công cụ kiểm tra cùng hướng dẫn chuyển máy.
+
+## Cài trên máy mới
+
+1. Tải **Ghost-Editor-Windows.zip** ở đầu trang. Giải nén toàn bộ vào thư mục ngắn, ví dụ `D:\GhostSetup`. Chọn bản ZIP đính kèm trong Releases để có đúng cấu trúc bộ cài.
+2. Chuẩn bị Git for Windows, Python 3.12 x64, uv, FFmpeg Full và Node.js 22 trở lên. Xem [cách cài từng thành phần](packaging/TRIEN-KHAI.md).
+3. Mở PowerShell trong thư mục chứa `Trien-khai.py`, chạy lần lượt hai lệnh sau.
+
+```powershell
+python -X utf8 .\Trien-khai.py --check
+python -X utf8 .\Trien-khai.py --media
+```
+
+Mở một phiên Codex mới để dùng `$ghost-editor`. Hoặc nhấp đúp `Ghost-Editor.cmd` để chọn video. Trình chạy giữ nguyên bản gốc, tạo bản xem trước trong `%USERPROFILE%\Videos\Ghost-Editor`. Duyệt xong, mở `XUAT-MP4.cmd` trong thư mục dự án. Xem [hướng dẫn chi tiết](packaging/TRIEN-KHAI.md) cho các tiện ích bổ sung.
+
+Nếu đã tải mã nguồn bằng Git, chạy `python packaging/tao-bo-cai.py` ở thư mục gốc để tạo lại bộ cài trong `dist`. Tệp ZIP tự tạo có thể khác mã SHA-256 do thời điểm đóng gói. Công cụ đối chiếu nội dung từng tệp với bản phát hành.
+
+## Phạm vi của gói
+
+- Gói có mã nguồn, bản vá, trình cài, hướng dẫn và báo cáo thử nghiệm. Cần mạng để cài các gói chạy, mô hình và hiệu ứng tải rời. Các môi trường Python nâng cao có hướng dẫn cài riêng.
+- Đã xuất thử MP4 1080 × 1920, 30 fps, âm thanh AAC. Đã kiểm tra tệp ZIP và chạy kiểm tra điều kiện cài trên máy dựng. Chưa thử cài mới trên một máy thứ hai.
+- Dựng cục bộ không cần khóa Gemini, ElevenLabs hoặc tài khoản Zernio. Không có thông tin đăng nhập, thư viện nhạc nền hay video cá nhân trong bộ cài.
+- [Bản vá](packaging/Windows.patch) · [Mã kiểm tra SHA-256](https://github.com/Bi2305200/ghost-editor-windows-vn/releases/download/v0.5.0-win.1/SHA256SUMS.txt) · [Giấy phép MIT](LICENSE) · [Thành phần bên thứ ba](docs/THIRD_PARTY/README.md)
+
+---
+
+## Tài liệu gốc của Ghost Editor
+
+Phần dưới là tài liệu của tác giả dự án gốc. Với bản Windows này, làm theo phần cài đặt phía trên.
+
 <div align="center">
 
 <h1>ghost-editor</h1>

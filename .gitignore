@@ -34,3 +34,8 @@ library/toolchain/
 
 # Style library loops and posters (scripts/style_page.py previews; rebuilt from styles/registry.json, synced with the library)
 library/style-previews/
+
+# Windows runtime and local test exports
+/windows/runtime/
+/library/cache/
+/dist/

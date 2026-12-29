@@ -1,9 +1,15 @@
 ---
 name: ghost-editor
-description: "Open-source AI video editor for Claude Code. Turns a raw talking-head phone take into a finished vertical 1080x1920 reel for Instagram, TikTok or Shorts: the best take of each sentence, pause trimming, word-timed captions that never cover the face, motion scenes on the spoken word, sound effects and checked B-roll. Use for \"edit this\", \"make a reel\", \"make it look like this video\", \"add captions\", \"pick the best takes\", \"remove the pauses\", a re-cut or a named style. 21 named styles (recipes/, docs/PLAYBOOK.md): Clean OS, Seoul list, RESULT, Face RESULT, stan style, vector explainer, POV montage, Whiteboard, Kinetic doc, Step Deck, Product page, Tactile paper, Caption News, News Package, Telestrator, Halftone Dossier, Swiss Grid, Data Story, Hologram HUD, Paper collage, Solomon. Presets: clean, editorial, meme, cinematic, launch, kinetic, pop. Also posts or schedules the reel on Instagram, TikTok or YouTube Shorts via Zernio (\"post this video\", \"выложи\"). Not for landscape screen recordings."
+description: "Dựng video dọc bằng Ghost Editor trong Codex. Dùng khi cần cắt khoảng lặng, chọn câu nói, chèn phụ đề tiếng Việt, dựng Reels, TikTok hoặc Shorts, làm theo video mẫu hoặc xuất MP4. Edit a talking-head recording into a vertical 1080x1920 reel. Word-timed captions, cuts, motion graphics, B-roll, effects and approval previews. 21 styles including Clean OS, Seoul list, RESULT, Face RESULT, stan style, vector explainer, POV montage, Whiteboard, Kinetic doc, Step Deck, Product page, Tactile paper, Caption News, News Package, Telestrator, Halftone Dossier, Swiss Grid, Data Story, Hologram HUD, Paper collage, Solomon. Presets clean, editorial, meme, cinematic, launch, kinetic, pop. Posting only when requested via zernio-publish."
 ---
 
 # ghost-editor
+
+## Windows · tiếng Việt
+
+For this Windows installation, use Git Bash at `C:/Program Files/Git/bin/bash.exe` for shell scripts. Set `$env:PYTHONUTF8="1"` in PowerShell before running Python. Use `python` in place of `python3`. For Vietnamese recordings pass `--lang vi` to transcribe.py. Use `$HOME/.venvs/ghost-media/Scripts/python.exe` for MediaPipe and `$HOME/.venvs/ghost-audioqa/Scripts/python.exe` for audio QA.
+
+For a quick local first cut with captions, run `python -X utf8 "$HOME/.claude/skills/ghost-editor/windows/ghost.py" --lang vi "D:/Video/input.mp4"` with the actual input path. The launcher creates a project in the user's Videos/Ghost-Editor folder and stops at a preview. For a requested style, follow that recipe. Proofread names and Vietnamese accents. Ask for approval of the preview before final delivery. Keep music off unless the user supplies audio or requests an original score. Use local checks for editing. Only enable cloud analysis on user request. The two doctor notices about GEMINI_API_KEY and music beds can be expected when working locally without music.
 
 **Posting.** When the user asks to post, publish, schedule or draft a video or reel ("post this video", "schedule it
 for tomorrow", "выложи", "опубликуй", "запланируй"), follow [the bundled Zernio skill](skills/zernio/SKILL.md) with

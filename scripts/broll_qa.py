@@ -572,7 +572,7 @@ def ocr_tesseract(paths):
         base += ["--tessdata-dir", td]
     langs = subprocess.run(base + ["--list-langs"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     have = set((langs.stdout + langs.stderr).split()[-20:])
-    lang = "+".join(l for l in ("rus", "eng") if l in have) or "eng"
+    lang = "+".join(l for l in ("vie", "eng", "rus") if l in have) or "eng"
     out = {}
     for p in paths:
         r = subprocess.run(base + [p, "-", "-l", lang, "--psm", "11", "-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=0"],

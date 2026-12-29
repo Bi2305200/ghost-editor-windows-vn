@@ -15,6 +15,10 @@
 # first (grade_lib.py sdr-vf: a LUT, since this ffmpeg has no zscale): one HDR plate would make the whole HyperFrames
 # render HDR. Keyframes every 1 s (-g 30): HyperFrames seeks every plate on every frame.
 set -euo pipefail
+# Git Bash on Windows has python.exe, python3 may be a Microsoft Store stub.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) python3() { command python "$@"; } ;;
+esac
 [ "$#" -eq 2 ] || { echo "usage: prep.sh <recording> <project-dir>" >&2; exit 2; }
 src="$1"; proj="$2"; out="$proj/assets/talk.mp4"
 mkdir -p "$proj/assets"
@@ -38,7 +42,7 @@ fi
 
 echo "== measuring voice loudness"
 stats=$(ffmpeg -hide_banner -nostats -i "$src" -vn -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
-g() { echo "$stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+g() { echo "$stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])" | tr -d '\r'; }
 echo "input: $(g input_i) LUFS, true peak $(g input_tp) dBTP"
 af="loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000"
 

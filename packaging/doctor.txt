@@ -1,0 +1,39 @@
+  note  python3 not on PATH: using 'python' (Windows); scripts are run as: python <script>
+tools
+  ok    ffmpeg 9.0.2-full_build-www.gyan.dev
+  ok    ffmpeg libvpx (alpha WebM memes)
+  ok    ffmpeg libass
+  ok    node v26.13.1
+  ok    hyperframes 0.8.159 (pinned in scripts/HF_VERSION)
+  ok    no unpinned hyperframes calls in the skill
+  ok    every libx264 encode uses -threads 12 (scripts/X264_THREADS), HyperFrames' too (hf_ffmpeg.sh)
+  ok    whisper ($HOME/AppData/Local/Programs/Python/Python312/Scripts/whisper)
+  ok    yt-dlp 2026.10.26
+  ok    python numpy (%USERPROFILE%\.venvs\ghost-media\Scripts\python.exe)
+  ok    python opencv (face tracking)
+  ok    python google-genai
+  ok    python pillow
+  ok    tesseract rus+eng (caption check; macOS uses Vision)
+keys
+  MISS  GEMINI_API_KEY (insert_prep.py, broll_vision.py, broll_qa.py people/match: unchecked shots fail)  ->  export GEMINI_API_KEY=... or put GEMINI_API_KEY=... in $HOME/.claude/skills/ghost-editor/.env (free key: aistudio.google.com/apikey)
+  opt   ELEVENLABS_API_KEY not set: only scripts/tts_elevenlabs.py (explainer voiceover) needs it -> $HOME/.claude/skills/ghost-editor/.env
+  ok    DeepFilterNet (scripts/denoise.sh)
+optional tools (the core skill works without them)
+  ok    Paper Shaders bundle (templates/vendor/hf-paper.js)
+  ok    animated emoji (48 Fluent webm)
+  ok    film-look LUTs (6 in library/luts)
+  ok    BiRefNet matte (behind beats, cutout beats)
+  ok    audio QA venv (vad_pauses, voice_enhance)
+  ok    caption metrics venv (scripts/font_metrics.py)
+recipes
+  ok    Seoul list / RESULT fonts (Inter Tight, Playfair Display, OFL)
+  ok    Seoul list emoji (hands, eyes, runner, yum, fire)
+  ok    Seoul list send sound (send-swoosh)
+library
+  ok    sfx kit (78 files)
+  opt   memes: none (public edition; add clips you have rights to with scripts/meme_add.py)
+  MISS  music beds  ->  python3 $HOME/.claude/skills/ghost-editor/scripts/library_restore.py --music-only
+toolchain vs the other machine (scripts/toolchain.py: records this one in library/toolchain/, compares)
+  opt   no other machine recorded in %USERPROFILE%\.claude\skills\ghost-editor\library\toolchain (run toolchain.py record there; doctor.sh does)
+
+25 ok, 2 missing

@@ -1,0 +1,296 @@
+diff --git a/SKILL.md b/SKILL.md
+index 0b997c1..272d075 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,10 +1,16 @@
+ ---
+ name: ghost-editor
+-description: "Open-source AI video editor for Claude Code. Turns a raw talking-head phone take into a finished vertical 1080x1920 reel for Instagram, TikTok or Shorts: the best take of each sentence, pause trimming, word-timed captions that never cover the face, motion scenes on the spoken word, sound effects and checked B-roll. Use for \"edit this\", \"make a reel\", \"make it look like this video\", \"add captions\", \"pick the best takes\", \"remove the pauses\", a re-cut or a named style. 21 named styles (recipes/, docs/PLAYBOOK.md): Clean OS, Seoul list, RESULT, Face RESULT, stan style, vector explainer, POV montage, Whiteboard, Kinetic doc, Step Deck, Product page, Tactile paper, Caption News, News Package, Telestrator, Halftone Dossier, Swiss Grid, Data Story, Hologram HUD, Paper collage, Solomon. Presets: clean, editorial, meme, cinematic, launch, kinetic, pop. Also posts or schedules the reel on Instagram, TikTok or YouTube Shorts via Zernio (\"post this video\", \"выложи\"). Not for landscape screen recordings."
++description: "Dựng video dọc bằng Ghost Editor trong Codex. Dùng khi cần cắt khoảng lặng, chọn câu nói, chèn phụ đề tiếng Việt, dựng Reels, TikTok hoặc Shorts, làm theo video mẫu hoặc xuất MP4. Edit a talking-head recording into a vertical 1080x1920 reel. Word-timed captions, cuts, motion graphics, B-roll, effects and approval previews. 21 styles including Clean OS, Seoul list, RESULT, Face RESULT, stan style, vector explainer, POV montage, Whiteboard, Kinetic doc, Step Deck, Product page, Tactile paper, Caption News, News Package, Telestrator, Halftone Dossier, Swiss Grid, Data Story, Hologram HUD, Paper collage, Solomon. Presets clean, editorial, meme, cinematic, launch, kinetic, pop. Posting only when requested via zernio-publish."
+ ---
+ 
+ # ghost-editor
+ 
++## Windows · tiếng Việt
++
++For this Windows installation, use Git Bash at `C:/Program Files/Git/bin/bash.exe` for shell scripts. Set `$env:PYTHONUTF8="1"` in PowerShell before running Python. Use `python` in place of `python3`. For Vietnamese recordings pass `--lang vi` to transcribe.py. Use `$HOME/.venvs/ghost-media/Scripts/python.exe` for MediaPipe and `$HOME/.venvs/ghost-audioqa/Scripts/python.exe` for audio QA.
++
++For a quick local first cut with captions, run `python -X utf8 "$HOME/.claude/skills/ghost-editor/windows/ghost.py" --lang vi "D:/Video/input.mp4"` with the actual input path. The launcher creates a project in the user's Videos/Ghost-Editor folder and stops at a preview. For a requested style, follow that recipe. Proofread names and Vietnamese accents. Ask for approval of the preview before final delivery. Keep music off unless the user supplies audio or requests an original score. Use local checks for editing. Only enable cloud analysis on user request. The two doctor notices about GEMINI_API_KEY and music beds can be expected when working locally without music.
++
+ **Posting.** When the user asks to post, publish, schedule or draft a video or reel ("post this video", "schedule it
+ for tomorrow", "выложи", "опубликуй", "запланируй"), follow [the bundled Zernio skill](skills/zernio/SKILL.md) with
+ the finished video, also for a reel edited elsewhere. It starts with a dry run that sends nothing
+diff --git a/recipes/paper-collage/smoke.py b/recipes/paper-collage/smoke.py
+index 990efec..83e3ada 100644
+--- a/recipes/paper-collage/smoke.py
++++ b/recipes/paper-collage/smoke.py
+@@ -15,6 +15,8 @@ import sys
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ SKILL = os.path.abspath(os.path.join(HERE, "..", ".."))
++sys.path.insert(0, os.path.join(SKILL, "scripts"))
++from x264 import THREADS as X264_THREADS  # noqa: E402
+ SENTENCES = [
+     "Big team, slow launch?",
+     "Small teams ship faster, and here is why.",
+@@ -58,7 +60,7 @@ def make(P):
+     run(ff + ["-f", "lavfi", "-i", f"color=c=0x5c7384:s=1080x1920:r=30:d={T}", "-vf",
+               "drawbox=x=250:y=1130:w=580:h=790:color=0x2d3e4d:t=fill,drawbox=x=370:y=620:w=390:h=470:color=0xd9a77e:t=fill,"
+               "drawbox=x=350:y=520:w=430:h=110:color=0x3a2a20:t=fill",
+-              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "30", "-an", os.path.join(P, "assets", "plate.mp4")])
++              "-c:v", "libx264", "-threads", X264_THREADS, "-pix_fmt", "yuv420p", "-g", "30", "-an", os.path.join(P, "assets", "plate.mp4")])
+     run(ff + ["-f", "lavfi", "-i", f"sine=frequency=220:sample_rate=48000:duration={T}", "-af", "volume=0.2", "-ac", "1",
+               os.path.join(P, "assets", "voice.wav")])
+     # the matte: a silhouette with alpha, the same shape as the placeholder (cut-out scenes)
+diff --git a/recipes/seoul-list/seoul.py b/recipes/seoul-list/seoul.py
+index 548729c..e64f592 100644
+--- a/recipes/seoul-list/seoul.py
++++ b/recipes/seoul-list/seoul.py
+@@ -44,6 +44,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ R = HERE                                            # this recipe: build.mjs, prep.py
+ SK = os.path.abspath(os.path.join(HERE, "..", ".."))  # the skill: scripts/, library/
+ PY = os.environ.get("MEDIA_PY") or sys.executable
++sys.path.insert(0, os.path.join(SK, "scripts"))
++from x264 import THREADS as X264_THREADS  # noqa: E402
+ TAG = "seoul"       # the reel's label in the manifest; setup(tag=...) or `seoul.TAG = ...` sets it
+ REFUSED = []        # inserts the people / line gate refused (the reel falls back to the speaker's face or to type there)
+ FPS = 30
+@@ -84,7 +86,7 @@ def setup(project, cut=None, tag=None, clip=None):
+     # the approved cut, as shot: re-encoded only for 1 s keyframes (no filter, same colour tags), never regraded
+     if not os.path.exists(face) or os.path.getmtime(face) < os.path.getmtime(plate) or not os.path.exists(face + '.held'):
+         # + 1 s held last frame: only ever under the black iMessage outro page (the outro card's own video stops before it)
+-        sh(["ffmpeg", "-v", "error", "-y", "-i", plate, "-an", "-vf", "tpad=stop_mode=clone:stop_duration=1.0", "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-g", "30",
++        sh(["ffmpeg", "-v", "error", "-y", "-i", plate, "-an", "-vf", "tpad=stop_mode=clone:stop_duration=1.0", "-c:v", "libx264", "-threads", X264_THREADS, "-preset", "medium", "-crf", "12", "-g", "30",
+             "-keyint_min", "30", "-bf", "2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+             "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", face])
+         open(face + ".held", "w").write("plate_alt + 1.0 s cloned last frame, 1 s keyframes, no grade")
+@@ -238,7 +240,7 @@ def still_clip(name, src, line, why, box=None, dur=3.0, sat=1.1, extra=None):
+     out = f"{G['P']}/clips/{name}.mp4"
+     n = int(round(dur * FPS)) + 2
+     if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(f"{G['P']}/{st}"):
+-        sh(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", f"{G['P']}/{st}", "-frames:v", str(n), "-r", "30", "-c:v", "libx264", "-crf", "14",
++        sh(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", f"{G['P']}/{st}", "-frames:v", str(n), "-r", "30", "-c:v", "libx264", "-threads", X264_THREADS, "-crf", "14",
+             "-g", "30", "-pix_fmt", "yuv420p", "-vf", "scale=1080:1920:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+             "-color_trc", "bt709", "-color_range", "tv", out])
+     s = _side(f"{G['P']}/{st}")
+diff --git a/scripts/broll_qa.py b/scripts/broll_qa.py
+index f8d63b2..076c1fb 100644
+--- a/scripts/broll_qa.py
++++ b/scripts/broll_qa.py
+@@ -572,7 +572,7 @@ def ocr_tesseract(paths):
+         base += ["--tessdata-dir", td]
+     langs = subprocess.run(base + ["--list-langs"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+     have = set((langs.stdout + langs.stderr).split()[-20:])
+-    lang = "+".join(l for l in ("rus", "eng") if l in have) or "eng"
++    lang = "+".join(l for l in ("vie", "eng", "rus") if l in have) or "eng"
+     out = {}
+     for p in paths:
+         r = subprocess.run(base + [p, "-", "-l", lang, "--psm", "11", "-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=0"],
+diff --git a/scripts/build.mjs b/scripts/build.mjs
+index bedfce3..aeac505 100644
+--- a/scripts/build.mjs
++++ b/scripts/build.mjs
+@@ -161,6 +161,13 @@ for (const [from, to] of Object.entries(spec.captions?.phrases || {})) {
+ 
+ // ---------- assets ----------
+ const A = path.join(proj, "assets");
++const localGsap = path.join(LIB, "cache", "gsap-3.14.2.min.js");
++let gsapSource = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js";
++if (fs.existsSync(localGsap)) {
++  fs.mkdirSync(A, { recursive: true });
++  gsapSource = "assets/gsap-3.14.2.min.js";
++  fs.copyFileSync(localGsap, path.join(proj, gsapSource));
++}
+ for (const d of ["sfx", "memes", "icons", "fonts"]) fs.mkdirSync(path.join(A, d), { recursive: true });
+ for (const f of fs.readdirSync(path.join(SKILL, "templates", "fonts"))) fs.copyFileSync(path.join(SKILL, "templates", "fonts", f), path.join(A, "fonts", f));
+ 
+@@ -183,7 +190,7 @@ const icon = (slug) => {
+ const userAsset = (p) => {
+   const src = path.resolve(proj, p);
+   if (!fs.existsSync(src)) die(`asset not found: ${p}`);
+-  if (src.startsWith(A + path.sep)) return path.relative(proj, src);
++  if (src.startsWith(A + path.sep)) return path.relative(proj, src).split(path.sep).join("/");
+   const dst = path.join(A, path.basename(src));
+   fs.copyFileSync(src, dst);
+   return `assets/${path.basename(src)}`;
+@@ -455,6 +462,12 @@ if (cutoutBeats.length) {
+ let matteHtml = "";
+ // stan-style panels sit BEHIND the speaker: a cut-out of the speaker for the panel windows is drawn over the panel (matteM below)
+ const panelMatte = stanMatteWindows(spec.beats || [], E);
++// A preset alone need not segment the entire clip if no layer sits behind the speaker.
++// Keep explicit project matte requests, including full-clip exports, unchanged.
++if (spec.style === "pop" && rawSpec.matte === undefined && spec.matte === true &&
++    !panelMatte.length && !(spec.beats || []).some((b) => b.type === "behind")) {
++  spec.matte = false;
++}
+ let panelMatteOk = false;
+ if (spec.matte || panelMatte.length) {
+   // person cut-out for `behind` beats (and stan panels): BiRefNet-portrait via scripts/matte.py (optional venv,
+@@ -932,12 +945,15 @@ const capCss = cap.style === "mini"
+ 
+ // ---------- music bed ----------
+ let musicHtml = "";
++if (spec.music?.id === "auto") {
++  const man = JSON.parse(fs.readFileSync(path.join(LIB, "music", "manifest.json"), "utf8"));
++  const local = (k) => man[k]?.file && fs.existsSync(path.join(LIB, "music", man[k].file));
++  const pickId = Object.keys(man).find((k) => local(k) && (man[k].styles || []).includes(spec.style))
++    || (local("deep-techno-ambience") ? "deep-techno-ambience" : null);
++  if (!pickId) console.log("No matching local music bed. Continuing with voice and SFX.");
++  spec.music = pickId ? { ...spec.music, id: pickId } : null;
++}
+ if (spec.music) {
+-  if (spec.music.id === "auto") {
+-    const man = JSON.parse(fs.readFileSync(path.join(LIB, "music", "manifest.json"), "utf8"));
+-    const pickId = Object.keys(man).find((k) => (man[k].styles || []).includes(spec.style)) || "deep-techno-ambience";
+-    spec.music = { ...spec.music, id: pickId };
+-  }
+   const m = buildMusic(spec.music, motionCtx, execFileSync, path, fs);
+   musicHtml = m.html;
+   console.log(`music: ${spec.music.id || spec.music.src} at ${m.I} LUFS -> volume ${m.vol} (${spec.music.db ?? -20} dB under the voice)`);
+@@ -969,7 +985,7 @@ const html = `<!doctype html>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=${W}, height=${H}" />
+ <title>${esc(spec.title || "reel")}</title>
+-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
++<script src="${gsapSource}"></script>
+ <style>
+   @font-face { font-family: Geist; src: url(assets/fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; }
+   @font-face { font-family: GeistMono; src: url(assets/fonts/geist-mono-latin.woff2) format("woff2"); }
+diff --git a/scripts/doctor.sh b/scripts/doctor.sh
+index 1992b3c..f7ee283 100755
+--- a/scripts/doctor.sh
++++ b/scripts/doctor.sh
+@@ -31,13 +31,13 @@ hv=$(cat "$S/scripts/HF_VERSION" 2>/dev/null)
+ v=$(bash "$S/scripts/hf.sh" --version 2>/dev/null | tail -1)
+ [ -n "$v" ] && [ "$v" = "${HF_VERSION:-$hv}" ] && pass "hyperframes $v (pinned in scripts/HF_VERSION)" || fail "hyperframes $hv (scripts/HF_VERSION)" "bash $S/scripts/hf.sh --version (needs network once)"
+ [ -n "$HF_VERSION" ] && [ "$HF_VERSION" != "$hv" ] && echo "  WARN  HF_VERSION=$HF_VERSION overrides scripts/HF_VERSION ($hv): renders here differ from the other machine; unset it after the test"
+-un=$(grep -rnE 'npx (-y )?hyperframes([^@]|$)|"npx", "hyperframes"' "$S" --include='*.md' --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' 2>/dev/null | grep -v -e '/public/' -e node_modules | grep -iv -e unpinned -e 'instead of')
++un=$(grep -rnE --exclude-dir=.venv-df --exclude-dir=.git 'npx (-y )?hyperframes([^@]|$)|"npx", "hyperframes"' "$S" --include='*.md' --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' 2>/dev/null | grep -v -e '/public/' -e node_modules | grep -iv -e unpinned -e 'instead of')
+ [ -z "$un" ] && pass "no unpinned hyperframes calls in the skill" || { echo "  WARN  unpinned hyperframes calls (use \$S/scripts/hf.sh, or hf() from scripts/hf_version.py):"; echo "$un" | sed 's/^/          /'; }
+ # x264's thread count is pinned in ONE place (scripts/X264_THREADS): on automatic threads it follows the core count and
+ # each Mac writes different bytes. Every libx264 encode passes it right after libx264; HyperFrames' get it from hf_ffmpeg.sh.
+ # VideoToolbox's encoder gives different bytes on every run, so no script may use it.
+ xt=$(cat "$S/scripts/X264_THREADS" 2>/dev/null)
+-ux=$(grep -rnIE --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' -- "(-c:v|-vcodec|-codec:v)[\"', ]*(libx264|h264_videotoolbox|hevc_videotoolbox)" "$S" 2>/dev/null \
++ux=$(grep -rnIE --exclude-dir=.venv-df --exclude-dir=.git --include='*.py' --include='*.sh' --include='*.mjs' --include='*.js' -- "(-c:v|-vcodec|-codec:v)[\"', ]*(libx264|h264_videotoolbox|hevc_videotoolbox)" "$S" 2>/dev/null \
+   | grep -v -e node_modules -e '/\.venv' -e '/scripts/doctor.sh:' | grep -vE -- "libx264[\"', ]*-threads.{0,60}X264_THREADS")
+ hx=$(HF_REAL_FFMPEG=echo bash "$S/scripts/hf_ffmpeg.sh" -i in.mp4 -c:v libx264 -preset medium out.mp4 2>/dev/null)
+ [ -n "$xt" ] && [ -z "$ux" ] && [ "$hx" = "-i in.mp4 -c:v libx264 -threads $xt -preset medium out.mp4" ] \
+@@ -55,7 +55,8 @@ command -v yt-dlp >/dev/null && pass "yt-dlp $(yt-dlp --version)" || echo "  opt
+ 
+ if [ "$(uname -s)" != Darwin ]; then
+   t=$(command -v tesseract || ls "/c/Program Files/Tesseract-OCR/tesseract.exe" 2>/dev/null | head -1)
+-  if [ -n "$t" ] && "$t" --list-langs ${GHOST_TESSDATA:+--tessdata-dir "$GHOST_TESSDATA"} 2>&1 | grep -q '^rus$'; then pass "tesseract rus+eng (caption check; macOS uses Vision)"
++  [ -n "$t" ] || { [ ! -f "$HOME/AppData/Local/Programs/Tesseract-OCR/tesseract.exe" ] || t="$HOME/AppData/Local/Programs/Tesseract-OCR/tesseract.exe"; }
++  if [ -n "$t" ] && "$t" --list-langs ${GHOST_TESSDATA:+--tessdata-dir "$GHOST_TESSDATA"} 2>&1 | tr -d '\r' | grep -q '^rus$'; then pass "tesseract rus+eng (caption check; macOS uses Vision)"
+   elif [ -n "$t" ]; then echo "  opt   tesseract found but no 'rus' model: caption check is English only -> put rus.traineddata from github.com/tesseract-ocr/tessdata_fast into its tessdata (or a folder named in \$GHOST_TESSDATA)"
+   else echo "  opt   tesseract not installed: the caption check (size, contrast) is skipped -> $PKG UB-Mannheim.TesseractOCR (Windows) / tesseract-ocr tesseract-ocr-rus (apt)"; fi
+ fi
+diff --git a/scripts/finals.py b/scripts/finals.py
+index 790fecd..099c8ce 100644
+--- a/scripts/finals.py
++++ b/scripts/finals.py
+@@ -50,14 +50,17 @@ import argparse
+ import contextlib
+ import csv
+ import datetime as dt
+-import fcntl
++import sys
++if sys.platform == "win32":
++    import msvcrt
++else:
++    import fcntl
+ import hashlib
+ import json
+ import os
+ import re
+ import socket
+ import subprocess
+-import sys
+ import time
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+@@ -475,7 +478,14 @@ def tracker_lock(content):
+     t0 = time.time()
+     while True:
+         try:
+-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            if sys.platform == "win32":
++                f.seek(0)
++                try:
++                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
++                except PermissionError as exc:
++                    raise BlockingIOError from exc
++            else:
++                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+             break
+         except BlockingIOError:
+             if time.time() - t0 > 120:
+@@ -484,7 +494,11 @@ def tracker_lock(content):
+     try:
+         yield
+     finally:
+-        fcntl.flock(f, fcntl.LOCK_UN)
++        if sys.platform == "win32":
++            f.seek(0)
++            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
++        else:
++            fcntl.flock(f, fcntl.LOCK_UN)
+         f.close()
+ 
+ 
+diff --git a/scripts/open_pause.py b/scripts/open_pause.py
+index fbbc583..ccd70e4 100644
+--- a/scripts/open_pause.py
++++ b/scripts/open_pause.py
+@@ -30,6 +30,8 @@ import subprocess
+ import sys
+ 
+ import cv2
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++from x264 import THREADS as X264_THREADS  # noqa: E402
+ import numpy as np
+ 
+ FPS = 30
+@@ -160,7 +162,7 @@ def main():
+             vf = vf.replace(f"fps={FPS},", f"fps={FPS},trim=end_frame=1,tpad=stop_mode=clone:stop={round(p['dur'] * FPS)},")
+         out = os.path.join(tmp, f"ins{i}.mp4")
+         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p['raw']:.4f}", "-i", raw, "-frames:v", str(round(p["dur"] * FPS)), "-vf", vf, "-an",
+-             "-c:v", "libx264", "-crf", "12", "-preset", "medium", "-g", "30", out])
++             "-c:v", "libx264", "-threads", X264_THREADS, "-crf", "12", "-preset", "medium", "-g", "30", out])
+         ins.append(out)
+         cmp_ = os.path.join(P, "build", f"{a.tag}-{i}-seam.jpg")       # look at it: the plate's last frame | the insert's first
+         a_ = frame(plate, p["frame"] - 1, 540, 960)
+@@ -179,7 +181,7 @@ def main():
+     base, ext = os.path.splitext(os.path.join(P, a.plate))
+     out_plate = f"{base}.{a.tag}.mp4"
+     run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc) + ";" + "".join(labels) + f"concat=n={len(labels)}:v=1:a=0[o]",
+-         "-map", "[o]", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", "-g", "30",
++         "-map", "[o]", "-r", str(FPS), "-c:v", "libx264", "-threads", X264_THREADS, "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", "-g", "30",
+          "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", out_plate])
+ 
+     # sound: voice segments + raw room tone at the voice's level
+diff --git a/scripts/prep.sh b/scripts/prep.sh
+index 487acff..ea88c6d 100755
+--- a/scripts/prep.sh
++++ b/scripts/prep.sh
+@@ -15,6 +15,10 @@
+ # first (grade_lib.py sdr-vf: a LUT, since this ffmpeg has no zscale): one HDR plate would make the whole HyperFrames
+ # render HDR. Keyframes every 1 s (-g 30): HyperFrames seeks every plate on every frame.
+ set -euo pipefail
++# Git Bash on Windows has python.exe, python3 may be a Microsoft Store stub.
++case "$(uname -s)" in
++  MINGW*|MSYS*|CYGWIN*) python3() { command python "$@"; } ;;
++esac
+ [ "$#" -eq 2 ] || { echo "usage: prep.sh <recording> <project-dir>" >&2; exit 2; }
+ src="$1"; proj="$2"; out="$proj/assets/talk.mp4"
+ mkdir -p "$proj/assets"
+@@ -38,7 +42,7 @@ fi
+ 
+ echo "== measuring voice loudness"
+ stats=$(ffmpeg -hide_banner -nostats -i "$src" -vn -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+-g() { echo "$stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
++g() { echo "$stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])" | tr -d '\r'; }
+ echo "input: $(g input_i) LUFS, true peak $(g input_tp) dBTP"
+ af="loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000"
+ 
